@@ -1,0 +1,37 @@
+invalid_credentials:
+  - id: wrong_password
+    username: admin
+    password: wrong-password
+  - id: wrong_username
+    username: unknown-user
+    password: password123
+  - id: empty_username
+    username: ""
+    password: password123
+
+invalid_booking_payloads:
+  - id: missing_firstname
+    expected_status: 500
+    payload:
+      lastname: MissingFirstName
+      totalprice: 100
+      depositpaid: false
+      bookingdates:
+        checkin: "2030-01-10"
+        checkout: "2030-01-12"
+      additionalneeds: ""
+  - id: missing_checkout
+    expected_status: 500
+    payload:
+      firstname: MissingCheckout
+      lastname: Test
+      totalprice: 100
+      depositpaid: false
+      bookingdates:
+        checkin: "2030-01-10"
+      additionalneeds: ""
+
+unauthorized_methods:
+  - PUT
+  - PATCH
+  - DELETE
