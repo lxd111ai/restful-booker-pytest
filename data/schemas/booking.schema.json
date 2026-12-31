@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/restful-booker.json",
+  "title": "Restful Booker API responses",
+  "$defs": {
+    "booking": {
+      "type": "object",
+      "required": [
+        "firstname",
+        "lastname",
+        "totalprice",
+        "depositpaid",
+        "bookingdates"
+      ],
+      "properties": {
+        "firstname": {"type": "string"},
+        "lastname": {"type": "string"},
+        "totalprice": {"type": "integer"},
+        "depositpaid": {"type": "boolean"},
+        "bookingdates": {
+          "type": "object",
+          "required": ["checkin", "checkout"],
+          "properties": {
+            "checkin": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+            "checkout": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}
+          },
+          "additionalProperties": false
+        },
+        "additionalneeds": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "bookingCreateResponse": {
+      "type": "object",
+      "required": ["bookingid", "booking"],
+      "properties": {
+        "bookingid": {"type": "integer", "minimum": 1},
+        "booking": {"$ref": "#/$defs/booking"}
+      },
+      "additionalProperties": false
+    },
+    "bookingIdList": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["bookingid"],
+        "properties": {
+          "bookingid": {"type": "integer", "minimum": 1}
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

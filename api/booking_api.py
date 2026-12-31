@@ -33,6 +33,10 @@ class BookingApi:
     def get_booking(self, booking_id: int) -> requests.Response:
         return self.request("GET", f"/booking/{booking_id}")
 
+    def list_bookings(self, params: dict | None = None) -> requests.Response:
+        """List booking IDs, optionally filtered by guest or booking dates."""
+        return self.request("GET", "/booking", params=params or {})
+
     def update_booking(self, booking_id: int, payload: dict) -> requests.Response:
         return self.request("PUT", f"/booking/{booking_id}", json=payload)
 

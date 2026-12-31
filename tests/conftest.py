@@ -91,7 +91,11 @@ def created_booking(api: BookingApi, booking_payload: dict) -> Iterator[dict]:
     booking_id = response.json().get("bookingid")
     assert isinstance(booking_id, int), f"响应中没有有效 bookingid：{response.text}"
 
-    record = {"id": booking_id, "payload": booking_payload}
+    record = {
+        "id": booking_id,
+        "payload": booking_payload,
+        "create_response": response.json(),
+    }
     try:
         yield record
     finally:

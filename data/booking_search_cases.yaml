@@ -1,0 +1,17 @@
+booking_search_cases:
+  - id: exact_firstname
+    query_param: firstname
+    value_path: firstname
+    offset_days: 0
+  - id: exact_lastname
+    query_param: lastname
+    value_path: lastname
+    offset_days: 0
+  - id: checkin_after_boundary
+    query_param: checkin
+    value_path: bookingdates.checkin
+    offset_days: -1
+  - id: checkout_before_boundary
+    query_param: checkout
+    value_path: bookingdates.checkout
+    offset_days: 1

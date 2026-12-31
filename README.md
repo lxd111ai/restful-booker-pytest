@@ -1,6 +1,10 @@
 # Restful Booker API 自动化测试
 
-使用 Python、requests 和 pytest，对本地 Restful Booker 服务执行预约 CRUD 闭环。
+![Restful Booker API tests](https://github.com/lxd111ai/restful-booker-pytest/actions/workflows/api-tests.yml/badge.svg)
+
+[GitHub Actions](https://github.com/lxd111ai/restful-booker-pytest/actions) · [Allure 在线报告](https://lxd111ai.github.io/restful-booker-pytest/) · [项目源码](https://github.com/lxd111ai/restful-booker-pytest)
+
+使用 Python、requests 和 pytest，对本地 Restful Booker 服务执行预约 API 自动化测试。项目由 pytest fixture 管理登录 Session、唯一测试数据和清理，YAML 提供参数化场景，JSON Schema 校验响应结构，Allure 展示结果，GitHub Actions 自动启动被测服务并执行回归。
 
 ## 当前覆盖
 
@@ -10,9 +14,26 @@
 - 使用 PUT 替换预约，查询确认字段已更新。
 - 使用 PATCH 修改单个字段，确认其他字段保留。
 - 使用 DELETE 删除预约，再次查询确认返回 404。
+- 列表筛选：按 firstname、lastname、checkin、checkout 查询，并验证筛选结果包含目标预约。
+- 契约校验：使用 JSON Schema 检查创建响应、单条预约和预约 ID 列表。
 - pytest fixture 在用例结束时尝试清理预约；即使中途断言失败也会执行 teardown。
 - YAML 参数化覆盖错误登录凭据、缺少必填字段和未授权写操作。
 - pytest 自动写入 Allure 原始结果，GitHub Actions 负责启动服务、跑完整套件并保留报告。
+
+## 项目结构
+
+```text
+api/booking_api.py                 requests API 客户端
+data/booking_cases.yaml            认证与负向场景
+data/booking_search_cases.yaml     列表筛选参数化数据
+data/schemas/booking.schema.json   响应 JSON Schema
+tests/test_booking_crud.py         创建、查询、更新、删除闭环
+tests/test_booking_search.py       列表筛选与无匹配结果
+tests/test_booking_contract.py     响应契约校验
+tests/test_booking_negative.py     参数错误和未授权写操作
+tests/test_auth.py                 错误凭据测试
+docs/bug-reports/                  缺陷复现记录
+```
 
 ## 启动被测服务
 
@@ -68,6 +89,8 @@ pytest -v
 ```powershell
 allure serve reports/allure-results
 ```
+
+当前确认的服务端行为问题记录在 [`BUG-001`](docs/bug-reports/BUG-001-booking-validation-returns-500.md)。
 
 ## GitHub Actions
 
