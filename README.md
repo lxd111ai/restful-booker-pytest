@@ -71,6 +71,6 @@ allure serve reports/allure-results
 
 ## GitHub Actions
 
-`.github/workflows/api-tests.yml` 会在 push、Pull Request 和手动触发时检出测试项目与 Restful Booker 服务，启动 Docker Compose、等待 `/ping` 就绪后运行 pytest，并上传 Allure 原始结果。推送到 `main` 时还会生成报告并发布到 `gh-pages` 分支。
+`.github/workflows/api-tests.yml` 会在 push、Pull Request 和手动触发时检出测试项目与 Restful Booker 服务，启动 Docker Compose、等待 `/ping` 就绪后运行 pytest，并上传 Allure 原始结果和 HTML 报告。推送到 `main` 时通过 GitHub Pages artifact workflow 发布 HTML 报告，不需要单独维护 `gh-pages` 分支。
 
-首次发布报告前，在 GitHub 仓库 **Settings → Pages** 将发布来源设为 `Deploy from a branch`，分支选择 `gh-pages`、目录选择 `/ (root)`。仓库需允许 Actions 使用 `GITHUB_TOKEN` 写入内容；workflow 已声明 `contents: write`。测试项目尚未关联 GitHub 仓库时，先创建/关联仓库并推送 `main`，Actions 才会运行。
+首次发布报告前，在 GitHub 仓库 **Settings → Pages → Build and deployment → Source** 选择 `GitHub Actions`。工作流的部署任务使用 `pages: write` 和 `id-token: write` 权限。测试项目尚未关联 GitHub 仓库时，先创建/关联仓库并推送 `main`，Actions 才会运行。

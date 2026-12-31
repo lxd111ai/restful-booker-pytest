@@ -8,23 +8,25 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   api-tests:
     runs-on: ubuntu-latest
+    outputs:
+      report_available: ${{ steps.allure.outputs.report_available }}
     steps:
       - name: Check out test project
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Check out Restful Booker service
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: mwinteringham/restful-booker
           path: vendor/restful-booker
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -72,34 +74,64 @@ jobs:
 
       - name: Upload Allure raw results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: allure-results
           path: reports/allure-results
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Load published Allure history
-        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        continue-on-error: true
-        uses: actions/checkout@v4
+      - name: Set up Node for Allure CLI
+        if: always()
+        uses: actions/setup-node@v7
         with:
-          ref: gh-pages
-          path: gh-pages
+          node-version: "24"
 
-      - name: Build Allure report
-        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: simple-elf/allure-report-action@master
-        with:
-          allure_results: reports/allure-results
-          gh_pages: gh-pages
-          allure_report: allure-report
-          allure_history: allure-history
+      - name: Build Allure HTML report
+        id: allure
+        if: always()
+        shell: bash
+        run: |
+          if [ -z "$(find reports/allure-results -type f -name '*-result.json' -print -quit 2>/dev/null)" ]; then
+            echo "report_available=false" >> "$GITHUB_OUTPUT"
+            echo "No Allure test result files were produced."
+            exit 0
+          fi
+          npm install --global allure
+          allure generate reports/allure-results --clean --output allure-report
+          echo "report_available=true" >> "$GITHUB_OUTPUT"
 
-      - name: Publish Allure report to GitHub Pages
-        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: peaceiris/actions-gh-pages@v4
+      - name: Upload Allure HTML report artifact
+        if: always() && steps.allure.outputs.report_available == 'true'
+        uses: actions/upload-artifact@v7
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_branch: gh-pages
-          publish_dir: allure-history
+          name: allure-html-report
+          path: allure-report
+          retention-days: 14
+
+  deploy-report:
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.api-tests.outputs.report_available == 'true'
+    needs: api-tests
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download Allure HTML report artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: allure-html-report
+          path: allure-report
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: allure-report
+
+      - name: Deploy report to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
